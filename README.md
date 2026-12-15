@@ -87,13 +87,4 @@ The included Node test suite covers CSV quoting, date validation, money conversi
 - No cloud synchronization or external account integration is implemented; those items were explicitly deferred by the supplied local-only scope.
 - No data is encrypted at rest by this application. Browser/device-level encryption is outside this demo's control.
 
-## Suggested release checks
-
-- Test the CSV examples and malformed input cases.
-- Test import idempotency by importing the same file twice.
-- Verify a category correction updates reports and budgets.
-- Test backup, clear data, and restore in a non-production browser profile.
-- Verify the browser Network panel shows no financial record payloads leaving the browser.
-- Run dependency audit (`npm audit`) and resolve critical/high findings before release.
-- Perform keyboard, screen-reader, contrast, and browser compatibility testing.
 # personal-finance-dashboard
