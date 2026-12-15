@@ -1,0 +1,20 @@
+{
+  "name": "personal-finance-intelligence-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first personal finance dashboard",
+  "main": "src/server/app.js",
+  "scripts": {
+    "start": "node src/server/app.js",
+    "dev": "node --watch src/server/app.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {},
+  "type": "module"
+}

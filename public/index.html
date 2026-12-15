@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A local-first personal finance dashboard. Your financial records stay in this browser.">
+  <title>Personal Finance Intelligence Dashboard</title>
+  <link rel="stylesheet" href="/assets/styles/main.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">PF</span><div><strong>Personal Finance</strong><small>Intelligence Dashboard</small></div></div>
+  <div class="privacy-indicator"><span class="dot"></span> Stored locally in this browser</div>
+</header>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Main navigation">
+    <button class="nav-item active" data-page="dashboard">◫ <span>Overview</span></button>
+    <button class="nav-item" data-page="transactions">↕ <span>Transactions</span></button>
+    <button class="nav-item" data-page="budgets">▤ <span>Budgets</span></button>
+    <button class="nav-item" data-page="reports">▥ <span>Reports & forecasts</span></button>
+    <button class="nav-item" data-page="planning">◎ <span>Financial planning</span></button>
+    <button class="nav-item" data-page="settings">⚙ <span>Settings & backup</span></button>
+    <div class="sidebar-note"><strong>Local-first demo</strong><p>No bank connections, cloud sync, analytics, or server-side financial storage.</p></div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <section class="page active" id="page-dashboard">
+      <div class="page-heading"><div><p class="eyebrow">YOUR MONEY, AT A GLANCE</p><h1>Overview</h1><p class="muted">A clear picture of your recent financial activity.</p></div><button class="primary" data-action="go-import">＋ Import transactions</button></div>
+      <div class="stat-grid">
+        <article class="stat-card"><span>Total income · this month</span><strong id="stat-income">$0.00</strong><small id="stat-income-sub">No income records yet</small></article>
+        <article class="stat-card"><span>Spending · this month</span><strong id="stat-spending">$0.00</strong><small id="stat-spending-sub">No expense records yet</small></article>
+        <article class="stat-card"><span>Net cash flow</span><strong id="stat-net">$0.00</strong><small>Income minus expenses</small></article>
+        <article class="stat-card"><span>Needs review</span><strong id="stat-review">0</strong><small>Uncategorized transactions</small></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-head"><div><h2>Spending by category</h2><p class="muted">Current calendar month</p></div><button class="text-button" data-page="reports">View reports →</button></div><div id="dashboard-categories" class="category-bars empty">Import transactions to see category spending.</div></article>
+        <article class="panel"><div class="panel-head"><div><h2>Budget pulse</h2><p class="muted">Spending against monthly limits</p></div><button class="text-button" data-page="budgets">Manage →</button></div><div id="dashboard-budgets" class="stack empty">No budgets set up yet.</div></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-head"><div><h2>Unusual transactions</h2><p class="muted">More than 50% above category average</p></div></div><div id="dashboard-alerts" class="stack empty">No alerts to show.</div></article>
+        <article class="panel"><div class="panel-head"><div><h2>Monthly insights</h2><p class="muted">Evidence-based patterns from your data</p></div></div><div id="dashboard-insights" class="stack empty">Import more history to generate insights.</div></article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><h2>Upcoming obligations</h2><p class="muted">Tuition and student loan payments you entered</p></div><button class="text-button" data-page="planning">Manage →</button></div><div id="dashboard-obligations" class="stack empty">No upcoming obligations recorded.</div></article>
+    </section>
+
+    <section class="page" id="page-transactions">
+      <div class="page-heading"><div><p class="eyebrow">YOUR RECORDS</p><h1>Transactions</h1><p class="muted">Import, search, review, and correct your transaction history.</p></div><button class="primary" data-action="open-import">＋ Import CSV</button></div>
+      <article class="panel import-panel" id="import-panel">
+        <div><h2>Import a transaction file</h2><p class="muted">CSV with date, description, and amount columns. Your file is processed in this browser.</p></div>
+        <form id="import-form" class="import-form"><label class="file-picker">Choose CSV file<input id="csv-file" type="file" accept=".csv,text/csv" required></label><button class="primary" type="submit">Import transactions</button></form>
+        <p class="hint">Recognized column names include date / transaction date, description / memo / payee, and amount. Positive amounts are income; negative amounts are expenses. A separate debit/credit column is not required.</p>
+        <div id="import-result" role="status" aria-live="polite"></div>
+      </article>
+      <article class="panel">
+        <div class="filter-grid">
+          <label>From date<input id="filter-from" type="date"></label><label>To date<input id="filter-to" type="date"></label>
+          <label>Minimum amount<input id="filter-min" type="number" step="0.01" placeholder="Any"></label><label>Maximum amount<input id="filter-max" type="number" step="0.01" placeholder="Any"></label>
+          <label>Category<select id="filter-category"><option value="">All categories</option></select></label><label>Search description<input id="filter-search" type="search" placeholder="Search transactions"></label>
+          <button class="secondary" id="clear-filters" type="button">Clear filters</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="numeric">Amount</th><th>Status</th></tr></thead><tbody id="transaction-rows"><tr><td colspan="5" class="empty-cell">No transactions yet. Import a CSV file to begin.</td></tr></tbody></table></div>
+        <div class="table-footer"><span id="transaction-count">0 transactions</span><span>Amounts are stored to the nearest cent.</span></div>
+      </article>
+    </section>
+
+    <section class="page" id="page-budgets">
+      <div class="page-heading"><div><p class="eyebrow">SPENDING LIMITS</p><h1>Budgets</h1><p class="muted">Set monthly category limits and track actual spending.</p></div></div>
+      <article class="panel">
+        <h2>Create or update a monthly budget</h2>
+        <form id="budget-form" class="form-row"><label>Category<select id="budget-category" required></select></label><label>Monthly limit ($)<input id="budget-amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 500"></label><button class="primary" type="submit">Save budget</button></form>
+      </article>
+      <div id="budget-list" class="budget-grid"></div>
+    </section>
+
+    <section class="page" id="page-reports">
+      <div class="page-heading"><div><p class="eyebrow">UNDERSTAND YOUR PATTERNS</p><h1>Reports & forecasts</h1><p class="muted">Completed-month reports and transparent estimates.</p></div></div>
+      <article class="panel"><div class="panel-head"><div><h2>Monthly spending report</h2><p class="muted">Reports are available for completed calendar months.</p></div><label class="inline-label">Month<select id="report-month"></select></label></div><div id="monthly-report"><p class="empty">Import transactions to generate a report.</p></div></article>
+      <article class="panel"><div class="panel-head"><div><h2>12-month spending forecast</h2><button class="secondary" id="run-forecast">Generate forecast</button></div></div><div id="forecast-output"><p class="muted">Forecasts require at least three completed months of transaction history.</p></div></article>
+    </section>
+
+    <section class="page" id="page-planning">
+      <div class="page-heading"><div><p class="eyebrow">PLAN AHEAD</p><h1>Financial planning</h1><p class="muted">Record upcoming obligations and explore a retirement estimate.</p></div></div>
+      <article class="panel">
+        <h2>Upcoming tuition and loan obligations</h2>
+        <form id="obligation-form" class="form-grid">
+          <label>Type<select id="obligation-type"><option>Tuition</option><option>Student loan</option><option>Other</option></select></label>
+          <label>Description<input id="obligation-description" required maxlength="100" placeholder="e.g. Spring tuition"></label>
+          <label>Amount ($)<input id="obligation-amount" type="number" min="0.01" step="0.01" required></label>
+          <label>Due date<input id="obligation-date" type="date" required></label>
+          <button class="primary" type="submit">Add obligation</button>
+        </form>
+        <div id="obligation-list" class="stack"></div>
+      </article>
+      <article class="panel">
+        <h2>Retirement projection</h2><p class="muted">An illustrative estimate based on the values you enter. It is not financial advice and does not guarantee an outcome.</p>
+        <form id="retirement-form" class="form-grid">
+          <label>Current retirement balance ($)<input id="ret-balance" type="number" min="0" step="0.01" required></label>
+          <label>Monthly contribution ($)<input id="ret-contribution" type="number" min="0" step="0.01" required></label>
+          <label>Years to retirement<input id="ret-years" type="number" min="1" max="60" step="1" required></label>
+          <label>Annual growth assumption (%)<input id="ret-growth" type="number" min="-50" max="50" step="0.1" value="5" required></label>
+          <label>Annual inflation assumption (%)<input id="ret-inflation" type="number" min="-10" max="30" step="0.1" value="2.5" required></label>
+          <button class="primary" type="submit">Calculate projection</button>
+        </form><div id="retirement-output"></div>
+      </article>
+      <article class="panel"><h2>Financial overview</h2><p class="muted">Based on imported income and expense transactions.</p><div id="financial-overview" class="stat-grid compact"></div></article>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="page-heading"><div><p class="eyebrow">YOUR DATA, YOUR CONTROL</p><h1>Settings & backup</h1><p class="muted">Export, back up, and restore records stored in this browser.</p></div></div>
+      <article class="panel">
+        <h2>Export data</h2><p class="muted">CSV exports transactions. JSON exports the complete application dataset.</p><div class="button-row"><button class="secondary" id="export-csv">Export transactions CSV</button><button class="primary" id="export-json">Export full data JSON</button><button class="secondary" id="backup-json">Create backup</button></div>
+      </article>
+      <article class="panel">
+        <h2>Restore a JSON backup</h2><p class="muted">The backup is validated before any records are written. Existing records are merged by ID; transaction duplicates are not added.</p><form id="restore-form" class="form-row"><label class="file-picker">Choose backup<input id="backup-file" type="file" accept=".json,application/json" required></label><button class="secondary" type="submit">Validate and restore</button></form><div id="restore-result" role="status" aria-live="polite"></div>
+      </article>
+      <article class="panel">
+        <h2>Privacy and storage</h2>
+        <ul class="privacy-list"><li>Transactions, budgets, obligations, and settings are stored in IndexedDB in this browser.</li><li>The Express server serves static application files and does not receive financial records.</li><li>This demo makes no bank connections, cloud sync requests, analytics calls, or third-party data requests.</li><li>Browser storage is not encrypted by this application. Anyone with access to your unlocked browser profile may be able to access it.</li><li>Clearing browser data, browser-profile corruption, or device loss can erase local records. Keep an exported backup in a safe place.</li></ul>
+        <div class="button-row"><button class="danger-outline" id="delete-all">Delete all local financial data</button></div>
+      </article>
+      <article class="panel"><h2>Application information</h2><p class="muted">Local-first single-user demonstration · Version 1.0.0 · Currency: USD · No external financial integrations.</p><p id="storage-status" class="hint"></p></article>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="edit-dialog"><form method="dialog" id="edit-form"><div class="panel-head"><h2>Edit transaction category</h2><button class="icon-button" value="cancel" aria-label="Close">×</button></div><p id="edit-description" class="muted"></p><label>Category<select id="edit-category" required></select></label><div class="button-row"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="save-category" value="save">Save category</button></div></form></dialog>
+</body></html>
